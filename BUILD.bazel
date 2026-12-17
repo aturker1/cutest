@@ -1,5 +1,12 @@
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
 load("@rules_cc//cc:objc_library.bzl", "objc_library")
+
+cc_library(
+    name = "lazy_tensor",
+    hdrs = ["cutest/tensor.h"],
+    visibility = ["//visibility:public"],
+)
 
 objc_library(
     name = "tensor",
@@ -41,4 +48,12 @@ cc_test(
     size = "small",
     tags = ["local"],  # Requires access to the host's Metal device.
     deps = [":kernel_test_main"],
+)
+
+cc_test(
+    name = "lazy_tensor_test",
+    size = "small",
+    srcs = ["tests/lazy_tensor_test.cc"],
+    copts = ["-std=c++17"],
+    deps = [":lazy_tensor"],
 )
