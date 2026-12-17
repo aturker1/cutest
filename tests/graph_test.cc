@@ -47,6 +47,10 @@ int main() {
     assert((a * same).op().name() == "mul");
     assert((a / same).op().name() == "div");
 
+    LazyTensor row(2, 1);
+    assert((a + row).shape() == (LazyTensor::Shape{1, 1, 2, 3}));
+    assert((row + a).shape() == (LazyTensor::Shape{1, 1, 2, 3}));
+
     auto chain = sum * a;
     assert(chain.op().name() == "mul");
     assert(chain.inputs()[0].op().name() == "add");

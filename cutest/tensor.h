@@ -6,7 +6,6 @@
 #include <cstddef>
 #include <initializer_list>
 #include <memory>
-#include <stdexcept>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -17,8 +16,8 @@ namespace cutest {
 // (operation plus input tensors). No runtime data is stored.
 class LazyTensor {
 public:
-    static constexpr std::size_t kDims = 4;
-    using Shape = std::array<std::size_t, kDims>;
+    static constexpr std::size_t kDims = cutest::kDims;
+    using Shape = cutest::Shape;
     using Stride = std::array<std::size_t, kDims>;
 
     template <typename... Dims,
@@ -35,31 +34,24 @@ public:
     const std::vector<LazyTensor>& inputs() const { return inputs_; }
 
     friend LazyTensor operator+(const LazyTensor& a, const LazyTensor& b) {
-        return binary(a, b, cutest::add);
+        return LazyTensor(a, b, cutest::add);
     }
     friend LazyTensor operator-(const LazyTensor& a, const LazyTensor& b) {
-        return binary(a, b, cutest::sub);
+        return LazyTensor(a, b, cutest::sub);
     }
     friend LazyTensor operator*(const LazyTensor& a, const LazyTensor& b) {
-        return binary(a, b, cutest::mul);
+        return LazyTensor(a, b, cutest::mul);
     }
     friend LazyTensor operator/(const LazyTensor& a, const LazyTensor& b) {
-        return binary(a, b, cutest::div);
+        return LazyTensor(a, b, cutest::div);
     }
 
 private:
-    LazyTensor(Shape shape, Stride stride, std::shared_ptr<const Op> op,
-               std::vector<LazyTensor> inputs)
-        : shape_(std::move(shape)), stride_(stride),
-          op_(std::move(op)), inputs_(std::move(inputs)) {}
-
-    static LazyTensor binary(const LazyTensor& a, const LazyTensor& b,
-                             const BinaryOp& op) {
-        if (a.shape_ != b.shape_)
-            throw std::invalid_argument("Binary op shape mismatch");
-        return LazyTensor(a.shape_, a.stride_, std::make_shared<BinaryOp>(op.name()),
-                          {a, b});
-    }
+    LazyTensor(const LazyTensor& a, const LazyTensor& b, const BinaryOp& op)
+        : shape_(op.forward_shape(a.shape_, b.shape_)),
+          stride_(contiguous_strides(shape_)),
+          op_(std::make_shared<BinaryOp>(op.name())),
+          inputs_({a, b}) {}
 
     static Shape padded(std::initializer_list<std::size_t> dims) {
         Shape shape;
