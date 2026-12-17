@@ -3,9 +3,16 @@ load("@rules_cc//cc:cc_test.bzl", "cc_test")
 load("@rules_cc//cc:objc_library.bzl", "objc_library")
 
 cc_library(
+    name = "op",
+    hdrs = ["cutest/op.h"],
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
     name = "lazy_tensor",
     hdrs = ["cutest/tensor.h"],
     visibility = ["//visibility:public"],
+    deps = [":op"],
 )
 
 objc_library(
@@ -56,4 +63,12 @@ cc_test(
     srcs = ["tests/lazy_tensor_test.cc"],
     copts = ["-std=c++17"],
     deps = [":lazy_tensor"],
+)
+
+cc_test(
+    name = "graph_test",
+    size = "small",
+    srcs = ["tests/graph_test.cc"],
+    copts = ["-std=c++17"],
+    deps = [":lazy_tensor", ":op"],
 )
