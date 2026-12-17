@@ -2,6 +2,8 @@
 
 #import <Metal/Metal.h>
 
+#include "cutest/metal/backend/device.h"
+
 #include <algorithm>
 #include <cstddef>
 #include <stdexcept>
@@ -32,9 +34,7 @@ private:
         // Zero-length tensors need no allocation; an empty shape is a scalar.
         if (std::find(shape_.begin(), shape_.end(), 0) != shape_.end()) return;
 
-        static id<MTLDevice> device = MTLCreateSystemDefaultDevice();
-        if (!device) throw std::runtime_error("Metal device unavailable");
-
+        id<MTLDevice> device = detail::default_device();
         const bool bf16 = dtype_ == DType::BF16;
         const auto element_size = bf16 ? sizeof(__bf16) : sizeof(float);
         const auto max_elements = device.maxBufferLength / element_size;

@@ -3,8 +3,12 @@ load("@rules_cc//cc:objc_library.bzl", "objc_library")
 
 objc_library(
     name = "tensor",
-    hdrs = ["cutest/metal/backend/tensor.h"],
-    sdk_frameworks = ["Metal"],
+    hdrs = [
+        "cutest/metal/backend/device.h",
+        "cutest/metal/backend/kernel.h",
+        "cutest/metal/backend/tensor.h",
+    ],
+    sdk_frameworks = ["Foundation", "Metal"],
     target_compatible_with = ["@platforms//os:macos"],
     visibility = ["//visibility:public"],
 )
@@ -22,4 +26,19 @@ cc_test(
     size = "small",
     tags = ["local"],  # Requires access to the host's Metal device.
     deps = [":tensor_test_main"],
+)
+
+objc_library(
+    name = "kernel_test_main",
+    srcs = ["tests/kernel_test.mm"],
+    copts = ["-std=c++17", "-UNDEBUG"],
+    deps = [":tensor"],
+    testonly = True,
+)
+
+cc_test(
+    name = "kernel_test",
+    size = "small",
+    tags = ["local"],  # Requires access to the host's Metal device.
+    deps = [":kernel_test_main"],
 )
